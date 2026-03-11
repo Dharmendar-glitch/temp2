@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .custom-input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            transition: all 0.3s ease;
+        }
+        .custom-input:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 md:p-10 relative overflow-x-hidden">
+    
+    <!-- Background Accents -->
+    <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-blue-600/20 blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-purple-600/20 blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+        <header class="mb-10 text-center md:text-left">
+            <h1 class="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400 mb-2">Student Directory</h1>
+            <p class="text-slate-400">Manage student records effortlessly</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Form Section -->
+            <div class="lg:col-span-1">
+                <div class="glass-panel rounded-2xl p-6 md:p-8 sticky top-10">
+                    <h2 id="form-title" class="text-2xl font-semibold mb-6 text-white">Add New Student</h2>
+                    
+                    <form id="student-form" class="space-y-5">
+                        <input type="hidden" id="student-id">
+                        
+                        <div>
+                            <label for="rollno" class="block text-sm font-medium text-slate-300 mb-1">Roll Number</label>
+                            <input type="text" id="rollno" required placeholder="e.g. S1001" class="custom-input w-full rounded-lg px-4 py-2.5">
+                        </div>
+                        
+                        <div>
+                            <label for="student-class" class="block text-sm font-medium text-slate-300 mb-1">Class</label>
+                            <input type="text" id="student-class" required placeholder="e.g. 10th A" class="custom-input w-full rounded-lg px-4 py-2.5">
+                        </div>
+                        
+                        <div>
+                            <label for="phoneno" class="block text-sm font-medium text-slate-300 mb-1">Phone Number</label>
+                            <input type="tel" id="phoneno" required placeholder="e.g. +1 234 567 890" class="custom-input w-full rounded-lg px-4 py-2.5">
+                        </div>
+                        
+                        <div>
+                            <label for="address" class="block text-sm font-medium text-slate-300 mb-1">Address</label>
+                            <textarea id="address" rows="3" required placeholder="Student's address" class="custom-input w-full rounded-lg px-4 py-2.5 resize-none"></textarea>
+                        </div>
+                        
+                        <div class="flex gap-3 pt-2">
+                            <button type="submit" id="submit-btn" class="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-medium py-2.5 px-4 rounded-lg shadow-lg shadow-blue-500/30 transition-all active:scale-95">
+                                Save Student
+                            </button>
+                            <button type="button" id="cancel-btn" class="hidden flex-1 bg-slate-700 hover:bg-slate-600 text-white font-medium py-2.5 px-4 rounded-lg transition-all active:scale-95">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Notification -->
+                    <div id="notification" class="mt-4 p-3 rounded-lg text-sm hidden flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="notification-text"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List Section -->
+            <div class="lg:col-span-2">
+                <div class="glass-panel rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                        <h2 class="text-xl font-semibold text-white">Student List</h2>
+                        <button onclick="fetchStudents()" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 transition-colors" title="Refresh">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-white/5 text-slate-300 text-sm border-b border-white/10">
+                                    <th class="py-4 px-6 font-medium">Roll No</th>
+                                    <th class="py-4 px-6 font-medium">Class</th>
+                                    <th class="py-4 px-6 font-medium">Contact</th>
+                                    <th class="py-4 px-6 font-medium">Address</th>
+                                    <th class="py-4 px-6 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-list" class="divide-y divide-white/10 text-slate-200">
+                                <!-- Student rows will be injected here -->
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-slate-400">Loading students...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // API Base URL (Change if hosting separately)
+        const API_BASE_URL = ''; // using relative path
+
+        // DOM Elements
+        const form = document.getElementById('student-form');
+        const formTitle = document.getElementById('form-title');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const studentList = document.getElementById('student-list');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notification-text');
+
+        // Form Fields
+        const idField = document.getElementById('student-id');
+        const rollnoField = document.getElementById('rollno');
+        const classField = document.getElementById('student-class');
+        const phonenoField = document.getElementById('phoneno');
+        const addressField = document.getElementById('address');
+
+        let studentsData = [];
+
+        // Fetch all students
+        async function fetchStudents() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/all`);
+                if (response.ok) {
+                    studentsData = await response.json();
+                    renderStudents();
+                } else {
+                    showNotification('Failed to load students.', 'error');
+                }
+            } catch (error) {
+                console.error('Error fetching students:', error);
+                showNotification('Could not connect to server.', 'error');
+            }
+        }
+
+        // Render students to table
+        function renderStudents() {
+            if (studentsData.length === 0) {
+                studentList.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-12 text-center text-slate-400">
+                            <div class="flex flex-col items-center justify-center">
+                                <svg class="w-12 h-12 mb-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                <span>No students found. Add one to get started!</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            studentList.innerHTML = studentsData.map(student => `
+                <tr class="hover:bg-white/5 transition-colors group">
+                    <td class="py-4 px-6 font-medium text-white">${student.rollno || '-'}</td>
+                    <td class="py-4 px-6">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-500/20 text-blue-300 border border-blue-500/20">
+                            ${student.class || '-'}
+                        </span>
+                    </td>
+                    <td class="py-4 px-6">${student.phoneno || '-'}</td>
+                    <td class="py-4 px-6 text-sm truncate max-w-xs">${student.address || '-'}</td>
+                    <td class="py-4 px-6 text-right">
+                        <button onclick="editStudent(${student.id})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/40 hover:text-indigo-100 transition-colors tooltip" title="Edit Student">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Handle form submission (Add or Update)
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const studentId = idField.value;
+            const payload = {
+                rollno: rollnoField.value,
+                class: classField.value,
+                phoneno: phonenoField.value,
+                address: addressField.value
+            };
+
+            const isUpdate = !!studentId;
+            const url = isUpdate ? `${API_BASE_URL}/update/${studentId}` : `${API_BASE_URL}/add`;
+            const method = isUpdate ? 'PUT' : 'POST';
+
+            // Change button to loading state
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Saving...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    showNotification(`Student successfully ${isUpdate ? 'updated' : 'added'}!`, 'success');
+                    resetForm();
+                    fetchStudents();
+                } else {
+                    showNotification(`Failed to ${isUpdate ? 'update' : 'add'} student.`, 'error');
+                }
+            } catch (error) {
+                console.error('Error saving student:', error);
+                showNotification('An error occurred while communicating with the server.', 'error');
+            } finally {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Setup Edit Form
+        function editStudent(id) {
+            const student = studentsData.find(s => s.id === id);
+            if (!student) return;
+
+            idField.value = student.id;
+            rollnoField.value = student.rollno || '';
+            classField.value = student.class || '';
+            phonenoField.value = student.phoneno || '';
+            addressField.value = student.address || '';
+
+            formTitle.textContent = 'Edit Student';
+            submitBtn.textContent = 'Update Record';
+            submitBtn.classList.replace('from-blue-500', 'from-purple-500');
+            submitBtn.classList.replace('to-indigo-600', 'to-fuchsia-600');
+            submitBtn.classList.replace('hover:from-blue-600', 'hover:from-purple-600');
+            submitBtn.classList.replace('hover:to-indigo-700', 'hover:to-fuchsia-700');
+            submitBtn.classList.replace('shadow-blue-500/30', 'shadow-purple-500/30');
+            
+            cancelBtn.classList.remove('hidden');
+            
+            // Scroll to form smoothly
+            document.querySelector('.glass-panel').scrollIntoView({ behavior: 'smooth' });
+            rollnoField.focus();
+        }
+
+        // Reset Form
+        function resetForm() {
+            form.reset();
+            idField.value = '';
+            
+            formTitle.textContent = 'Add New Student';
+            submitBtn.textContent = 'Save Student';
+            submitBtn.classList.replace('from-purple-500', 'from-blue-500');
+            submitBtn.classList.replace('to-fuchsia-600', 'to-indigo-600');
+            submitBtn.classList.replace('hover:from-purple-600', 'hover:from-blue-600');
+            submitBtn.classList.replace('hover:to-fuchsia-700', 'hover:to-indigo-700');
+            submitBtn.classList.replace('shadow-purple-500/30', 'shadow-blue-500/30');
+            
+            cancelBtn.classList.add('hidden');
+        }
+
+        cancelBtn.addEventListener('click', resetForm);
+
+        // Toast Notification System
+        let notifTimeout;
+        function showNotification(message, type = 'success') {
+            notificationText.textContent = message;
+            
+            notification.classList.remove('hidden', 'bg-emerald-500/20', 'text-emerald-300', 'border-emerald-500/20', 'bg-red-500/20', 'text-red-300', 'border-red-500/20');
+            
+            if (type === 'success') {
+                notification.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border', 'border-emerald-500/20');
+            } else {
+                notification.classList.add('bg-red-500/20', 'text-red-300', 'border', 'border-red-500/20');
+            }
+
+            // Animate in
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateY(-10px)';
+            notification.style.transition = 'all 0.3s ease';
+            
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translateY(0)';
+            }, 10);
+
+            clearTimeout(notifTimeout);
+            notifTimeout = setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-10px)';
+                setTimeout(() => notification.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        // Initialize App
+        fetchStudents();
+    </script>
+</body>
+</html>

@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
+import java.util.List;
+
 @CrossOrigin(origins = "*")
 @RestController
 public class cartcontroller {
@@ -19,8 +21,17 @@ public class cartcontroller {
         cartservice.add(products);
         return "add succesfully";
      }
+    @PutMapping("/update/{id}")
+    public ResponseEntity<cartmodel> update(@PathVariable int id, @RequestBody cartmodel products) {
+        try {
+            cartmodel updated = cartservice.update(id, products);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 
-      @GetMapping("/productid/{id}")
+      @GetMapping("/student/{id}")
      public ResponseEntity<cartmodel> getById(@PathVariable int id) {
          try {
              return ResponseEntity.ok(cartservice.getid(id));
@@ -29,8 +40,9 @@ public class cartcontroller {
          }
      }
 
-    @GetMapping("/product/all")
-    ArrayList<cartmodel> getting(){
+
+    @GetMapping("/all")
+    List<cartmodel> getting(){
        return cartservice.getall();
     }
 
